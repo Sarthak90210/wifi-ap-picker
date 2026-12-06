@@ -28,9 +28,11 @@ Grab the file for your OS from the [latest release](https://github.com/Sarthak90
 
 ### Windows 10/11
 
-Download `WiFi-AP-Picker-Windows.exe` and run it. There's nothing to install and it doesn't need admin rights. It uses the .NET Framework 4 that ships with Windows.
+Download `WiFi-AP-Picker-Setup.exe` and run it. It installs into your user folder without admin rights and adds a Start menu shortcut, so you can find it by searching "WiFi AP Picker". During setup you can choose to start it with Windows and add a desktop shortcut. To remove it, go to Settings > Apps > Installed apps.
 
-The file isn't code-signed, so SmartScreen may warn you the first time. Click "More info", then "Run anyway".
+If you'd rather not install anything, `WiFi-AP-Picker-Windows.exe` is the same app as a single file. Put it anywhere and run it. Both use the .NET Framework 4 that ships with Windows.
+
+Neither file is code-signed, so SmartScreen may warn you the first time. Click "More info", then "Run anyway".
 
 Windows-only extras:
 
@@ -92,6 +94,8 @@ Windows, in PowerShell. Uses the C# compiler built into Windows, so no Visual St
 ```powershell
 powershell -ExecutionPolicy Bypass -File windows\build.ps1
 ```
+
+The installer is built from `windows\installer.iss` with [Inno Setup 6](https://jrsoftware.org/isinfo.php): `ISCC.exe /DAppVersion=1.0.0 windows\installer.iss`.
 
 macOS, with the Xcode command line tools:
 
