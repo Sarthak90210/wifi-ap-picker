@@ -22,6 +22,19 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item windows\WifiPicker.exe out\WiFi-AP-Picker-Windows.exe
+      - name: Build installer
+        shell: powershell
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0-dev' }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress | Out-Null
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc /Q "/DAppVersion=$version" windows\installer.iss
+          if ($LASTEXITCODE) { exit 1 }
+          Copy-Item windows\output\WiFi-AP-Picker-Setup.exe out\WiFi-AP-Picker-Setup.exe
+          Get-ChildItem out | Format-Table Name, Length
       - uses: actions/upload-artifact@v4
         with:
           name: windows
