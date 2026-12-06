@@ -304,7 +304,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTableViewDataSource,
         table.target = self; table.doubleAction = #selector(connectSelected)
         let scroll = NSScrollView()
         scroll.documentView = table
-        scroll.hasVerticalScrollbar = true
+        scroll.hasVerticalScroller = true
         scroll.borderType = .bezelBorder
         scroll.setContentHuggingPriority(.defaultLow, for: .vertical)
 
