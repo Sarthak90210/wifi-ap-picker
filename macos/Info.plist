@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>WiFi AP Picker</string>
+    <key>CFBundleDisplayName</key>
+    <string>WiFi AP Picker</string>
+    <key>CFBundleIdentifier</key>
+    <string>io.github.sarthak90210.wifi-ap-picker</string>
+    <key>CFBundleExecutable</key>
+    <string>WiFiAPPicker</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>__VERSION__</string>
+    <key>CFBundleVersion</key>
+    <string>__VERSION__</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>11.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSLocationUsageDescription</key>
+    <string>macOS only shows Wi-Fi access point addresses (BSSIDs) to apps with Location access. WiFi AP Picker needs them to tell the access points apart. Your location is never stored or sent anywhere.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>macOS only shows Wi-Fi access point addresses (BSSIDs) to apps with Location access. WiFi AP Picker needs them to tell the access points apart. Your location is never stored or sent anywhere.</string>
+</dict>
+</plist>

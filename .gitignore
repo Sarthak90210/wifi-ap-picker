@@ -1,0 +1,9 @@
+# build outputs
+windows/*.exe
+windows/*.ico
+macos/build/
+build/
+dist/
+*.spec
+__pycache__/
+*.pyc

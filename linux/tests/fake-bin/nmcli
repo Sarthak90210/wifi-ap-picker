@@ -1,0 +1,27 @@
+#!/bin/bash
+# Fake NetworkManager CLI for manual/CI smoke tests of wifi_ap_picker.py without real Wi-Fi.
+# Four "CampusNet" access points plus one other network. The connected BSSID lives in $FAKE_NM_STATE;
+# write another BSSID there to simulate the OS roaming away.
+STATE=${FAKE_NM_STATE:-/tmp/fake-nm-state}
+[ -f "$STATE" ] || echo "aa:bb:cc:00:00:02" > "$STATE"
+cur=$(cat "$STATE")
+echo "$(date +%T) nmcli $*" >> "$STATE.log"
+args="$*"
+case "$args" in
+  "-t -f RUNNING general") echo running ;;
+  "device wifi rescan") exit 0 ;;
+  *"device wifi list"*)
+    for line in "aa:bb:cc:00:00:01|36|5180|82" "aa:bb:cc:00:00:02|6|2437|88" "aa:bb:cc:00:00:03|6|2437|83" "aa:bb:cc:00:00:06|149|5745|30"; do
+      IFS='|' read -r b ch f s <<< "$line"
+      mark=" "; [ "$b" = "$cur" ] && mark="*"
+      echo "$mark:CampusNet:$(echo "${b^^}" | sed 's/:/\\:/g'):$ch:$f MHz:$s:wlan0"
+    done
+    echo ' :Cafe\:Guest:AA\:BB\:CC\:00\:00\:04:8:2447 MHz:70:wlan0' ;;
+  *"connection show --active"*) echo "CampusNet:802-11-wireless:wlan0" ;;
+  *"802-11-wireless.ssid connection show id CampusNet"*) echo CampusNet ;;
+  *"connection up id CampusNet ap "*)
+    b=$(echo "$args" | sed -E 's/.* ap ([0-9A-F:]+).*/\1/' | tr 'A-F' 'a-f')
+    echo "$b" > "$STATE"
+    echo "Connection successfully activated" ;;
+  *) echo "fake nmcli: unhandled: $args" >&2; exit 1 ;;
+esac

@@ -1,0 +1,87 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: powershell
+        run: |
+          & .\windows\build.ps1
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item windows\WifiPicker.exe out\WiFi-AP-Picker-Windows.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: out/*
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build universal app
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          [[ "$GITHUB_REF_TYPE" == "tag" ]] || VERSION="0.0.0-dev"
+          bash macos/build.sh "$VERSION"
+          mkdir -p out && cp "macos/build/WiFi-AP-Picker-macOS.zip" out/
+          lipo -info "macos/build/WiFi AP Picker.app/Contents/MacOS/WiFiAPPicker"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: out/*
+
+  linux:
+    runs-on: ubuntu-22.04   # older glibc so the binary runs on more distros
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s linux/tests -v
+      - name: Build single-file binary
+        run: |
+          pip install pyinstaller==6.11.1
+          pyinstaller --onefile --windowed --name wifi-ap-picker \
+            --add-data "icons/app-64.png:." --add-data "icons/locked-64.png:." --add-data "icons/app-256.png:." \
+            linux/wifi_ap_picker.py
+          ./dist/wifi-ap-picker --help | head -3
+          mkdir -p out
+          cp dist/wifi-ap-picker out/WiFi-AP-Picker-Linux-x86_64
+          cp linux/wifi_ap_picker.py out/wifi_ap_picker.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: out/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l dist
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "WiFi AP Picker $GITHUB_REF_NAME" \
+            --notes-file .github/release-notes.md
